@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#ffd4e5">
+<title>🐱 토킹 펫</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;background:linear-gradient(180deg,#ffd4e5 0%,#c8e7ff 60%,#d4f5e0 100%);user-select:none;-webkit-user-select:none;touch-action:manipulation;overscroll-behavior:none}
+  #stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+  #cat{width:min(92vmin,560px);height:auto;filter:drop-shadow(0 12px 24px rgba(0,0,0,.15));transition:transform .15s}
+  #cat g, #cat ellipse, #cat path, #cat polygon, #cat circle{cursor:pointer}
+  #title{position:fixed;top:max(env(safe-area-inset-top),12px);left:0;right:0;text-align:center;color:#5a5a7a;font-size:22px;font-weight:800;pointer-events:none;letter-spacing:.5px}
+  #status{position:fixed;top:calc(max(env(safe-area-inset-top),12px) + 36px);left:0;right:0;text-align:center;color:#666;font-size:16px;font-weight:600;pointer-events:none;min-height:24px;transition:opacity .2s}
+  #ui{position:fixed;bottom:max(env(safe-area-inset-bottom),16px);left:0;right:0;display:flex;justify-content:center;gap:10px;padding:0 16px;flex-wrap:wrap}
+  .btn{background:rgba(255,255,255,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:none;border-radius:999px;padding:14px 22px;font-size:17px;font-weight:700;color:#444;box-shadow:0 6px 18px rgba(0,0,0,.12);cursor:pointer;transition:transform .1s,background .2s;font-family:inherit}
+  .btn:active{transform:scale(.94)}
+  .btn.rec{background:#ff6b8a;color:#fff;min-width:180px}
+  .btn.rec.active{background:#ff3a64;animation:pulse 1.2s infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,58,100,.55)}50%{box-shadow:0 0 0 16px rgba(255,58,100,0)}}
+  #about{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;padding:24px;z-index:10}
+  #about.open{display:flex}
+  #about .card{background:#fff;border-radius:20px;padding:24px;max-width:360px;line-height:1.6;color:#333}
+  #about h2{margin-bottom:8px;color:#ff6b8a}
+  #about p{margin:8px 0;font-size:15px}
+  #about button{margin-top:16px;width:100%;padding:12px;border:none;border-radius:12px;background:#ff6b8a;color:#fff;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit}
+</style>
+</head>
+<body>
+<div id="title">🐱 미야옹이</div>
+<div id="status"></div>
+<div id="stage">
+  <svg id="cat" viewBox="0 0 400 480" xmlns="http://www.w3.org/2000/svg" aria-label="cat">
+    <g id="breath">
+      <!-- tail -->
+      <path id="tail" d="M 320 380 Q 388 350 372 278 Q 365 246 338 238" fill="none" stroke="#f6c98a" stroke-width="28" stroke-linecap="round"/>
+      <!-- body + paws -->
+      <g id="body">
+        <ellipse cx="200" cy="385" rx="135" ry="92" fill="#f6c98a"/>
+        <ellipse cx="200" cy="395" rx="80" ry="55" fill="#ffe7c2"/>
+      </g>
+      <ellipse id="pawL" cx="130" cy="455" rx="36" ry="22" fill="#f6c98a"/>
+      <ellipse id="pawR" cx="270" cy="455" rx="36" ry="22" fill="#f6c98a"/>
+      <!-- head wrapper for bouncing -->
+      <g id="headWrap">
+        <g id="head">
+          <!-- ears -->
+          <polygon id="earL" points="108,142 132,58 178,128" fill="#f6c98a"/>
+          <polygon id="earR" points="292,142 268,58 222,128" fill="#f6c98a"/>
+          <polygon points="120,132 134,82 165,125" fill="#ffb4c4"/>
+          <polygon points="280,132 266,82 235,125" fill="#ffb4c4"/>
+          <!-- face -->
+          <ellipse cx="200" cy="200" rx="132" ry="118" fill="#f6c98a"/>
+          <!-- cheeks -->
+          <ellipse cx="123" cy="232" rx="22" ry="14" fill="#ffb4c4" opacity=".75"/>
+          <ellipse cx="277" cy="232" rx="22" ry="14" fill="#ffb4c4" opacity=".75"/>
+          <!-- eyes -->
+          <g id="eyeL">
+            <ellipse cx="155" cy="180" rx="19" ry="23" fill="#fff"/>
+            <ellipse cx="155" cy="182" rx="13" ry="19" fill="#3a3a5a"/>
+            <circle cx="160" cy="174" r="5" fill="#fff"/>
+          </g>
+          <g id="eyeR">
+            <ellipse cx="245" cy="180" rx="19" ry="23" fill="#fff"/>
+            <ellipse cx="245" cy="182" rx="13" ry="19" fill="#3a3a5a"/>
+            <circle cx="250" cy="174" r="5" fill="#fff"/>
+          </g>
+          <!-- closed eye lids -->
+          <path id="lidL" d="M 136 182 Q 155 188 174 182" stroke="#3a3a5a" stroke-width="3.5" fill="none" stroke-linecap="round" opacity="0"/>
+          <path id="lidR" d="M 226 182 Q 245 188 264 182" stroke="#3a3a5a" stroke-width="3.5" fill="none" stroke-linecap="round" opacity="0"/>
+          <!-- nose -->
+          <path d="M 190 222 Q 200 232 210 222 Q 200 236 190 222 Z" fill="#ff7a9a"/>
+          <!-- mouth -->
+          <path id="mouthShape" d="M 200 232 Q 188 248 178 244 M 200 232 Q 212 248 222 244" stroke="#3a3a5a" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+          <!-- whiskers -->
+          <g stroke="#3a3a5a" stroke-width="2" stroke-linecap="round" opacity=".65">
+            <line x1="78" y1="225" x2="118" y2="220"/>
+            <line x1="78" y1="240" x2="118" y2="235"/>
+            <line x1="322" y1="225" x2="282" y2="220"/>
+            <line x1="322" y1="240" x2="282" y2="235"/>
+          </g>
+        </g>
+      </g>
+    </g>
+  </svg>
+</div>
+<div id="ui">
+  <button id="recBtn" class="btn rec">🎤 누르고 말하기</button>
+  <button id="aboutBtn" class="btn" aria-label="info">❓</button>
+</div>
+<div id="about" role="dialog">
+  <div class="card">
+    <h2>🐱 토킹 펫</h2>
+    <p>🎤 버튼을 눌러서 말하면 미야옹이가 똑같이 따라 말해요!</p>
+    <p>👆 머리, 배, 발, 꼬리를 톡톡 만져보세요.</p>
+    <p style="color:#888;font-size:13px;margin-top:12px">광고 없는 우리 아이 전용 💝<br>마이크는 HTTPS에서만 동작해요.</p>
+    <button id="aboutClose">닫기</button>
+  </div>
+</div>
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const statusEl = $('status');
+  const cat = $('cat');
+  const breath = $('breath');
+  const headWrap = $('headWrap');
+  const eyeL = $('eyeL'), eyeR = $('eyeR'), lidL = $('lidL'), lidR = $('lidR');
+  const mouthShape = $('mouthShape');
+  const tail = $('tail');
+  const pawL = $('pawL'), pawR = $('pawR');
+  const body = $('body');
+  const recBtn = $('recBtn'), aboutBtn = $('aboutBtn');
+  const aboutDlg = $('about');
+
+  // ===== Status helper =====
+  let statusTimer;
+  function setStatus(s, ms){
+    statusEl.textContent = s || '';
+    statusEl.style.opacity = s ? 1 : 0;
+    clearTimeout(statusTimer);
+    if(s && ms) statusTimer = setTimeout(() => { statusEl.style.opacity = 0; }, ms);
+  }
+
+  // ===== Animation loop (breathing, blinking, mouth) =====
+  let mouthOpen = 0;
+  let breathT = 0;
+  let blinkTimer = 0;
+  let nextBlink = 2000 + Math.random()*3000;
+  let blinkProgress = 0;
+  const headExtra = { y: 0, scale: 1 }; // for tap bounce
+
+  function loop(ts){
+    if(!loop.last) loop.last = ts;
+    const dt = ts - loop.last;
+    loop.last = ts;
+
+    // breathing - subtle scale + translate on whole cat group
+    breathT += dt;
+    const b = Math.sin(breathT/1300) * 1.4;
+    breath.setAttribute('transform', `translate(0 ${b})`);
+
+    // head tap bounce decay
+    headExtra.y *= 0.88;
+    headExtra.scale = 1 + (headExtra.scale - 1) * 0.85;
+    if(Math.abs(headExtra.y) < 0.05) headExtra.y = 0;
+    if(Math.abs(headExtra.scale - 1) < 0.001) headExtra.scale = 1;
+    headWrap.setAttribute('transform', `translate(0 ${headExtra.y}) scale(${headExtra.scale}) translate(0 ${(1-headExtra.scale)*200})`);
+
+    // blink scheduling
+    if(blinkProgress <= 0){
+      blinkTimer += dt;
+      if(blinkTimer >= nextBlink){
+        blinkProgress = 1;
+        blinkTimer = 0;
+        nextBlink = 2500 + Math.random()*4000;
+      }
+    } else {
+      blinkProgress -= dt/130;
+      const closed = Math.max(0, 1 - Math.abs(blinkProgress - 0.5)*2);
+      eyeL.setAttribute('opacity', 1-closed*0.95);
+      eyeR.setAttribute('opacity', 1-closed*0.95);
+      lidL.setAttribute('opacity', closed);
+      lidR.setAttribute('opacity', closed);
+      if(blinkProgress <= 0){
+        eyeL.setAttribute('opacity', 1); eyeR.setAttribute('opacity', 1);
+        lidL.setAttribute('opacity', 0); lidR.setAttribute('opacity', 0);
+      }
+    }
+
+    // mouth animation from mouthOpen value
+    const open = Math.max(0, Math.min(1, mouthOpen));
+    if(open < 0.06){
+      mouthShape.setAttribute('d', 'M 200 232 Q 188 248 178 244 M 200 232 Q 212 248 222 244');
+      mouthShape.setAttribute('fill', 'none');
+    } else {
+      const h = 4 + open*22;
+      const w = 11 + open*14;
+      mouthShape.setAttribute('d', `M ${200-w} 238 Q 200 ${238+h} ${200+w} 238 Q 200 ${238-h*0.25} ${200-w} 238 Z`);
+      mouthShape.setAttribute('fill', '#5a2a3a');
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  // ===== Audio context =====
+  let audioCtx;
+  function ensureCtx(){
+    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if(audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+
+  // ===== Recording + pitch-shifted playback =====
+  let mediaStream, micSrc, analyser, dataArray, scriptNode, muteGain;
+  let recording = false;
+  let chunks = [];
+  let analyserRAF = 0;
+
+  async function startRecording(){
+    if(recording) return;
+    ensureCtx();
+    try{
+      mediaStream = await navigator.mediaDevices.getUserMedia({
+        audio:{ echoCancellation:true, noiseSuppression:true, autoGainControl:true }
+      });
+    } catch(e){
+      setStatus('🎤 마이크 권한이 필요해요', 3000);
+      console.error(e);
+      return;
+    }
+    const ctx = audioCtx;
+    micSrc = ctx.createMediaStreamSource(mediaStream);
+    analyser = ctx.createAnalyser();
+    analyser.fftSize = 1024;
+    dataArray = new Uint8Array(analyser.fftSize);
+    scriptNode = ctx.createScriptProcessor(2048, 1, 1);
+    chunks = [];
+    scriptNode.onaudioprocess = (e) => {
+      const d = e.inputBuffer.getChannelData(0);
+      const copy = new Float32Array(d.length);
+      copy.set(d);
+      chunks.push(copy);
+    };
+    micSrc.connect(analyser);
+    micSrc.connect(scriptNode);
+    // ScriptProcessor requires a destination connection but we don't want live monitoring
+    muteGain = ctx.createGain();
+    muteGain.gain.value = 0;
+    scriptNode.connect(muteGain);
+    muteGain.connect(ctx.destination);
+
+    recording = true;
+    recBtn.classList.add('active');
+    recBtn.textContent = '⏹  멈추기';
+    setStatus('🎤 듣는 중... 말해봐!');
+
+    const tick = () => {
+      if(!recording) return;
+      analyser.getByteTimeDomainData(dataArray);
+      let s = 0;
+      for(let i=0;i<dataArray.length;i++){ const v=(dataArray[i]-128)/128; s += v*v; }
+      mouthOpen = Math.min(1, Math.sqrt(s/dataArray.length) * 5);
+      analyserRAF = requestAnimationFrame(tick);
+    };
+    tick();
+  }
+
+  function stopRecording(){
+    if(!recording) return;
+    recording = false;
+    cancelAnimationFrame(analyserRAF);
+    recBtn.classList.remove('active');
+    recBtn.textContent = '🎤 누르고 말하기';
+    try{ scriptNode.disconnect(); micSrc.disconnect(); analyser.disconnect(); muteGain.disconnect(); }catch(e){}
+    try{ mediaStream.getTracks().forEach(t => t.stop()); }catch(e){}
+    mouthOpen = 0;
+    if(chunks.length === 0){ setStatus(''); return; }
+    playBack();
+  }
+
+  function playBack(){
+    const ctx = audioCtx;
+    let total = 0;
+    for(const c of chunks) total += c.length;
+    if(total < 1000){ chunks = []; setStatus(''); return; }
+    const buf = ctx.createBuffer(1, total, ctx.sampleRate);
+    const chan = buf.getChannelData(0);
+    let off = 0;
+    for(const c of chunks){ chan.set(c, off); off += c.length; }
+    chunks = [];
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.playbackRate.value = 1.55; // chipmunk effect
+    const ana = ctx.createAnalyser();
+    ana.fftSize = 1024;
+    const gain = ctx.createGain();
+    gain.gain.value = 1.2;
+    src.connect(ana);
+    ana.connect(gain);
+    gain.connect(ctx.destination);
+    src.start();
+    setStatus('🐱 따라 말하는 중!');
+
+    const arr = new Uint8Array(ana.fftSize);
+    let done = false;
+    const tick = () => {
+      if(done) return;
+      ana.getByteTimeDomainData(arr);
+      let s = 0;
+      for(let i=0;i<arr.length;i++){ const v=(arr[i]-128)/128; s += v*v; }
+      mouthOpen = Math.min(1, Math.sqrt(s/arr.length) * 5);
+      requestAnimationFrame(tick);
+    };
+    tick();
+    src.onended = () => {
+      done = true;
+      mouthOpen = 0;
+      setStatus('');
+    };
+  }
+
+  recBtn.addEventListener('click', () => {
+    ensureCtx();
+    if(recording) stopRecording();
+    else startRecording();
+  });
+
+  // ===== Tap reactions =====
+  function playBeeps(freqs, dur){
+    const ctx = ensureCtx();
+    let t = ctx.currentTime;
+    for(const f of freqs){
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.frequency.value = f;
+      o.type = 'triangle';
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(0.18, t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(t); o.stop(t + dur + 0.02);
+      t += dur * 0.85;
+    }
+  }
+
+  function reactHead(){
+    blinkProgress = 1;
+    headExtra.scale = 1.06;
+    headExtra.y = -6;
+    playBeeps([523, 659, 784], 0.08);
+    setStatus('야옹~ 💕', 1200);
+  }
+  function reactBelly(){
+    headExtra.y = -10;
+    playBeeps([330, 392, 330, 440, 523], 0.06);
+    setStatus('히히 간지러워~ 😆', 1400);
+  }
+  function reactPaw(el){
+    animateBump(el, -22, 350);
+    playBeeps([440, 587, 659], 0.07);
+    setStatus('하이~ 👋', 1200);
+  }
+  function reactTail(){
+    wagTail();
+    playBeeps([294, 392], 0.08);
+    setStatus('흔들흔들~ 🐈', 1000);
+  }
+  function reactEar(){
+    headExtra.scale = 1.04;
+    playBeeps([698, 880], 0.06);
+    setStatus('어? 뭐라고? 👂', 1200);
+  }
+
+  function animateBump(el, amount, dur){
+    const start = performance.now();
+    function step(now){
+      const t = (now - start) / dur;
+      if(t >= 1){ el.removeAttribute('transform'); return; }
+      const v = Math.sin(t * Math.PI) * amount;
+      el.setAttribute('transform', `translate(0 ${v})`);
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  function wagTail(){
+    const start = performance.now();
+    function step(now){
+      const t = (now - start) / 700;
+      if(t >= 1){ tail.removeAttribute('transform'); return; }
+      const a = Math.sin(t * Math.PI * 3.5) * 14 * (1 - t);
+      tail.setAttribute('transform', `rotate(${a} 320 380)`);
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  // Determine which part was tapped by element id or fall back to coords
+  function onTap(e){
+    if(recording) return;
+    let t = e.target;
+    let id = '';
+    while(t && t !== cat){
+      if(t.id){ id = t.id; break; }
+      t = t.parentNode;
+    }
+    if(id === 'earL' || id === 'earR') return reactEar();
+    if(id === 'eyeL' || id === 'eyeR' || id === 'head' || id === 'headWrap') return reactHead();
+    if(id === 'pawL') return reactPaw(pawL);
+    if(id === 'pawR') return reactPaw(pawR);
+    if(id === 'tail') return reactTail();
+    if(id === 'body') return reactBelly();
+    // fallback by SVG coordinates
+    const pt = cat.createSVGPoint();
+    pt.x = e.clientX; pt.y = e.clientY;
+    const m = cat.getScreenCTM();
+    if(!m) return;
+    const p = pt.matrixTransform(m.inverse());
+    if(p.y < 320) reactHead();
+    else reactBelly();
+  }
+  cat.addEventListener('click', onTap);
+
+  // About dialog
+  aboutBtn.addEventListener('click', () => aboutDlg.classList.add('open'));
+  $('aboutClose').addEventListener('click', () => aboutDlg.classList.remove('open'));
+  aboutDlg.addEventListener('click', e => { if(e.target === aboutDlg) aboutDlg.classList.remove('open'); });
+
+  // Prevent unwanted browser gestures
+  document.addEventListener('gesturestart', e => e.preventDefault());
+  document.addEventListener('contextmenu', e => e.preventDefault());
+  document.addEventListener('dblclick', e => e.preventDefault());
+
+  setStatus('🎤 버튼을 누르고 말해봐!', 5000);
+})();
+</script>
+</body>
+</html>
